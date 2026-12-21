@@ -1,0 +1,32 @@
+DormFix — Task 7 server test run
+Command: bin/rails test
+Code state: main @ 20100c6 (Task 7 client + system tests)
+Date: 2026-12-21 (Europe/Moscow)
+Exit status: 0
+
+--- captured output ---
+
+up to date, audited 7 packages in 870ms
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> build
+> esbuild app/javascript/*.* --bundle --sourcemap --format=esm --outdir=app/assets/builds --public-path=/assets
+
+
+  app\assets\builds\application.js      285.9kb
+  app\assets\builds\application.js.map  527.7kb
+
+Done in 20ms
+Run options: --seed 58675
+
+# Running:
+
+................................................................................
+
+Finished in 4.003513s, 19.9824 runs/s, 175.5958 assertions/s.
+80 runs, 703 assertions, 0 failures, 0 errors, 0 skips

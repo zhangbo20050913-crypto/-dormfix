@@ -1,7 +1,7 @@
 # DormFix Data Model (Task 6)
 
 The database schema is defined by the migrations in [`db/migrate`](../db/migrate) and dumped in
-[`db/schema.rb`](../db/schema.rb) (schema version `20261221175216`). This document describes the
+[`db/schema.rb`](../db/schema.rb) (schema version `20261221185125`). This document describes the
 three tables, their keys and constraints, the delete policy of every foreign key, and how the indexes
 serve the Task 6 route contract.
 
@@ -78,6 +78,8 @@ priority `0 = low, 1 = normal, 2 = urgent`; status `0 = open, 1 = in_progress, 2
 - `index_repair_requests_on_status_and_priority` — carried over from Task 5 for status + priority lookups.
 - `index_repair_requests_status_created_id` on `(status, created_at, id)` — filtered list ordered by
   creation time (`GET /repair_requests?status=…&sort=…`).
+- `index_repair_requests_priority_created_id` on `(priority, created_at, id)` — Task 7's optional
+  priority filter ordered by creation time (`GET /repair_requests?priority=…&sort=…`).
 - `index_repair_requests_created_id` on `(created_at, id)` — unfiltered list ordered by creation time.
 - `index_repair_requests_on_created_at` — carried over from Task 5; the `(created_at, id)` index also
   covers this prefix.
@@ -128,6 +130,9 @@ Because Rails rebuilds SQLite tables while changing foreign keys, that migration
 default DDL transaction with referential integrity temporarily disabled. `check_all_foreign_keys_valid!`
 verifies every row before the block re-enables enforcement on exit. The same migration adds the
 filter/sort indexes, the `users.role` index and the CHECK constraints.
+Task 7 adds the optional priority filter index in
+[`20261221185125_add_priority_filter_index.rb`](../db/migrate/20261221185125_add_priority_filter_index.rb);
+it only adds an index and does not change any column or constraint.
 
 ## Normalization and derived values
 
@@ -153,6 +158,7 @@ filter/sort indexes, the `users.role` index and the CHECK constraints.
 | Route / query parameter | Backing column(s) | Index used / available |
 | --- | --- | --- |
 | `GET /repair_requests?status=open&sort=newest` | `status`, `created_at`, `id` | `index_repair_requests_status_created_id` |
+| `GET /repair_requests?priority=urgent&sort=oldest` | `priority`, `created_at`, `id` | `index_repair_requests_priority_created_id` |
 | `GET /repair_requests?sort=oldest` | `created_at`, `id` | `index_repair_requests_created_id` |
 | `GET /repair_requests?page=2` | pagination over the same sort order | same sort indexes |
 | `GET /repair_requests/:id` | primary key | SQLite rowid / `id` primary key |

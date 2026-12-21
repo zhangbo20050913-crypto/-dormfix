@@ -1027,12 +1027,19 @@ body {
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
 }
 
-.record-form [aria-invalid="true"] {
+.record-form input[type="text"][aria-invalid="true"],
+.record-form input[type="email"][aria-invalid="true"],
+.record-form select[aria-invalid="true"],
+.record-form textarea[aria-invalid="true"] {
   border-color: var(--red);
   background: #fffafa;
 }
 
-.record-form [aria-invalid="true"]:focus {
+.record-form input[type="text"][aria-invalid="true"]:focus,
+.record-form input[type="email"][aria-invalid="true"]:focus,
+.record-form select[aria-invalid="true"]:focus,
+.record-form textarea[aria-invalid="true"]:focus {
+  border-color: var(--red);
   box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.13);
 }
 

@@ -5,16 +5,20 @@ Broken sockets, blocked showers and loose furniture are normally reported in gro
 where requests get lost and students cannot see what is happening. DormFix keeps every request in one
 shared queue so students can follow their reports and residence staff can triage, assign and resolve them.
 
-This repository contains the **Task 5 — Topic Selection and Project Setup** foundation and the
-**Task 6 — Database Structure and Route Contract** server-side implementation for Zhang Bo. It uses
-**Track B (Rails + Turbo)**: both public resources have full CRUD through server-rendered pages,
-Turbo Frames and Turbo Streams, with validation errors shown in the re-rendered HTML form.
+This repository contains the complete **Task 5 — Topic Selection and Project Setup** foundation,
+the **Task 6 — Database Structure and Route Contract** server-side implementation, and the
+**Task 7 — Client Development** interface for Zhang Bo. It uses **Track B (Rails + Turbo)**: both
+public resources have full CRUD through server-rendered pages, Turbo Frames and Turbo Streams, with
+client-side validation, loading/error/retry feedback and responsive styling around the server HTML.
 
 - **Repository:** <https://github.com/zhangbo20050913-crypto/-dormfix>
 - **One-page project brief (Task 5):** [`docs/project-brief.md`](docs/project-brief.md) ([printable PDF](docs/project-brief.pdf))
 - **Task 6 data model:** [`docs/data-model.md`](docs/data-model.md) · ER diagram [`docs/er-diagram.png`](docs/er-diagram.png) / [`docs/er-diagram.svg`](docs/er-diagram.svg)
 - **Task 6 route contract:** [`docs/route-contract.md`](docs/route-contract.md)
-- **Full test run output:** [`docs/test-run.txt`](docs/test-run.txt)
+- **Task 7 client walkthrough (screens, screenshots, manual user-story walkthrough):** [`docs/task7-walkthrough.md`](docs/task7-walkthrough.md)
+- **Task 7 submission summary (screens + screenshots + run instructions):** [`docs/task7-submission.md`](docs/task7-submission.md)
+- **Screenshots:** [`docs/screenshots/`](docs/screenshots/)
+- **Test run output:** Task 6 [`docs/test-run.txt`](docs/test-run.txt) · Task 7 server [`docs/task7-test-run.txt`](docs/task7-test-run.txt) · Task 7 Headless Chrome [`docs/system-test-run.txt`](docs/system-test-run.txt)
 - **Author:** Zhang Bo
 
 ## Stack
@@ -26,6 +30,35 @@ Turbo Frames and Turbo Streams, with validation errors shown in the re-rendered 
 - JavaScript is bundled by `jsbundling-rails` with **esbuild** from npm; pages include the compiled module through Propshaft.
 - SQLite for development and test; Minitest integration/model tests.
 - Why Turbo: DormFix is a form- and list-heavy CRUD desk. Server-rendered pages with Turbo Frames/Streams fit it better than a separate SPA: one app, one server process to run, no CORS or duplicated client state, and the fastest path to a reproducible clean-clone setup.
+
+## Task 7 client implementation
+
+The client is the Rails + Turbo UI in this single application — no separate SPA, client router or
+hand-written JSON parsing. The Task 7 additions are:
+
+- **Client-side validation** (`form_validation_controller.js`): required/whitespace and length checks
+  show field-specific `.client-error` messages next to inputs, set `aria-invalid` /
+  `aria-describedby` and focus the first invalid control. Server validation remains authoritative and
+  its `422` field errors are shown in the same place with entered values kept.
+- **In-flight submit lock:** submit buttons are disabled while a request is in flight and show
+  `Saving…` (record forms) or `Applying…` (filter forms); they are restored on success or failure.
+- **Unified Turbo feedback** (`app_feedback_controller.js`): network failures, server `5xx` responses
+  and missing-frame responses show one readable `#app-error-panel` (`role="alert"`) with a working
+  **Retry** button; the failed form or previous frame content stays intact. Validation `422`
+  responses are not misclassified as network errors.
+- **Loading, empty and error states:** list frames expose `aria-busy="true"` with a visible
+  `Updating repair requests…` / `Updating repair notes…` spinner state; empty lists and empty note
+  history have explicit empty-state messages.
+- **URL-synced, frame-scoped lists:** filters, priority, sort and page changes submit via query
+  parameters with `data-turbo-action="advance"`; only the list frame is replaced (no full page
+  reload), browser history/URL reflects the view, and focus returns to a filter control. Repair
+  request filters are **Status + Priority + Order**; repair note filters are **Written by + Order**.
+- **Accessible details:** labelled controls, semantic headings/landmarks, visible `:focus-visible`
+  styles, flash messages that receive focus after streamed deletes, skip link, reduced-motion spinner
+  treatment and a single-column 390 px mobile layout without horizontal overflow.
+
+See the [Task 7 walkthrough](docs/task7-walkthrough.md) for the short list of implemented screens with
+screenshots and the recorded manual user-story walkthrough.
 
 ## Prerequisites
 
@@ -112,22 +145,41 @@ All routes are listed with examples in [Route reference (Task 6)](#route-referen
 
 ### 5. Run the tests
 
+Server-side suite:
+
 ```bash
 bin/rails test
 ```
 
-Current expected result: **`78 runs, 654 assertions, 0 failures, 0 errors, 0 skips`**.
-The full captured output is in [`docs/test-run.txt`](docs/test-run.txt).
+Current expected result: **`80 runs, 703 assertions, 0 failures, 0 errors, 0 skips`** (Task 7
+captured output: [`docs/task7-test-run.txt`](docs/task7-test-run.txt); the earlier Task 6 capture is
+preserved in [`docs/test-run.txt`](docs/test-run.txt)).
 
-The suite covers model validations (including requester-must-be-student, staff-only assignee/author,
-missing and non-numeric foreign-key ids), email normalization and uniqueness, database
-constraints/foreign-key delete policies/CHECK constraints, every RESTful route for both
-resources (success, `422` field errors with retained input, `404`), list filters/sorts and pagination edge cases,
-Turbo Frame and Turbo Stream markup, Turbo `_top` navigation attributes, eager-loading query counts,
-and the health check. Tests run **serially** (`test/test_helper.rb`): SQLite uses one test
-database file and parallel threads contend for its write lock. The jsbundling test hook rebuilds the
-JavaScript bundle automatically; npm may print an informational warning about the `esbuild` postinstall
-script that does not affect the build or tests.
+The server suite covers model validations (including requester-must-be-student, staff-only
+assignee/author, missing and non-numeric foreign-key ids), email normalization and uniqueness,
+database constraints/foreign-key delete policies/CHECK constraints, every RESTful route for both
+resources (success, `422` field errors with retained input, `404`), status/priority/author filters,
+sort and pagination edge cases, Turbo Frame and Turbo Stream markup, Turbo `_top` navigation
+attributes, client-validation hooks, eager-loading query counts and the health check. Tests run
+**serially** (`test/test_helper.rb`): SQLite uses one test database file and parallel threads contend
+for its write lock. npm may print an informational warning about the `esbuild` postinstall script that
+does not affect the build or tests.
+
+Task 7 browser system tests (real Headless Chrome via Capybara + Selenium):
+
+```bash
+npm run build
+bin/rails test:system
+```
+
+Current expected result: **`11 runs, 144 assertions, 0 failures, 0 errors, 0 skips`**; captured output:
+[`docs/system-test-run.txt`](docs/system-test-run.txt). Chrome and a matching ChromeDriver are
+required (Selenium Manager resolves them). Run `npm run build` first when JavaScript changed so the
+system-test server serves the current `app/assets/builds/application.js`. The system tests cover the
+main client flows end to end in Chromium: frame filters/priority/sort/pagination, loading state,
+request CRUD with client validation and in-flight submit lock, server `422` field errors, repair notes
+CRUD, streamed in-place deletes and focus, failed-frame retry, server-500 retry, missing-frame
+full-page recovery, and normal-flow browser console log assertion (no `SEVERE`/`WARNING` entries).
 
 Optional quality checks (used by the generated CI workflow; in Windows PowerShell prefix `bin/...` with `ruby`):
 
@@ -220,20 +272,23 @@ conventions, Turbo Stream templates and error shape are in [`docs/route-contract
 
 **Collection query parameters (both resources):** `page` (scalar, 1-based; invalid/non-scalar → 1 and
 pages past the end clamp to the last page), `sort=newest|oldest` (default newest; invalid → newest),
-fixed page size 5. Repair requests accept `status`; repair updates accept `author_id` (must be a staff
-id). Invalid filter values are ignored. Pagination links preserve filter and sort parameters.
+fixed page size 5. Repair requests accept `status` and (added in Task 7) `priority` — both optional and
+combinable; repair updates accept `author_id` (must be a staff id). Invalid filter values are ignored.
+Pagination and delete links preserve filter and sort parameters. The Task 7 client uses
+`data-turbo-action="advance"` so applying a filter, sorting, paging or clearing also updates the
+browser URL query string while replacing only the list frame.
 
 ### RepairRequests — 7 RESTful routes
 
 | Method & path | Example request | Expected success | Failure |
 | --- | --- | --- | --- |
-| `GET /repair_requests` (also `GET /`) | `GET /repair_requests?status=open&sort=oldest&page=1` | `200`; `repair_requests_list` frame with filter form, cards (up to 5 per page), pagination; totals in `#repair_requests_stats` | invalid query values fall back and still return `200` |
+| `GET /repair_requests` (also `GET /`) | `GET /repair_requests?status=open&priority=urgent&sort=oldest&page=1` | `200`; `repair_requests_list` frame with Status/Priority/Order filter form, cards (up to 5 per page), pagination; totals in `#repair_requests_stats` | invalid query values fall back and still return `200` |
 | `GET /repair_requests/new` | `GET /repair_requests/new` | `200`; `repair_request_form` frame with blank form; requester options only students, assignee options only staff | — |
 | `POST /repair_requests` | `POST /repair_requests` with `repair_request[title]`, `[room]`, `[category]`, `[description]`, `[priority]`, `[status]`, `[requester_id]`, `[assignee_id]` | `302` to `/repair_requests/:id`, flash “Repair request was created.” | `422` re-rendered form with `.form-errors`, field errors, aria attributes and retained input |
 | `GET /repair_requests/:id` | `GET /repair_requests/2` | `200`; detail page with status/priority chips, metadata, repair notes, Add/Edit/Delete note and request actions | `404` for a missing id |
 | `GET /repair_requests/:id/edit` | `GET /repair_requests/2/edit` | `200`; `repair_request_form` frame with saved values and `_method=patch` | `404` for a missing id |
 | `PATCH /repair_requests/:id` (`PUT` too) | `PATCH /repair_requests/2` with permitted `repair_request[...]` fields | `302` to `/repair_requests/:id`, flash “Repair request was updated.” | `422` form with errors and retained input, DB unchanged; `404` for missing id |
-| `DELETE /repair_requests/:id` | HTML: `DELETE /repair_requests/2`; stream: `DELETE /repair_requests/2?stream=list&status=open&sort=newest&page=1` with `Accept: text/vnd.turbo-stream.html` | HTML: `302` to `/repair_requests`, flash “Repair request was deleted.”, dependent notes removed. Stream (`stream=list`): `200 text/vnd.turbo-stream.html` updating `repair_requests_list`, replacing `repair_requests_stats` and `flash` | `404` for missing id; stream header without `stream=list` falls back to the HTML `302` |
+| `DELETE /repair_requests/:id` | HTML: `DELETE /repair_requests/2`; stream: `DELETE /repair_requests/2?stream=list&status=open&priority=urgent&sort=newest&page=1` with `Accept: text/vnd.turbo-stream.html` | HTML: `302` to `/repair_requests`, flash “Repair request was deleted.”, dependent notes removed. Stream (`stream=list`): `200 text/vnd.turbo-stream.html` updating `repair_requests_list`, replacing `repair_requests_stats` and `flash` | `404` for missing id; stream header without `stream=list` falls back to the HTML `302` |
 
 Example `POST /repair_requests` parameters:
 
@@ -312,7 +367,7 @@ staff user; `body` is required (≤2000 chars). Unknown attributes are ignored. 
 ```text
 app/
   controllers/
-    repair_requests_controller.rb             # full CRUD, status filter, sort, pagination
+    repair_requests_controller.rb             # full CRUD, status + priority filter, sort, pagination
     repair_updates_controller.rb              # full CRUD, author filter, sort, pagination
   models/
     user.rb                                   # students and staff; normalized unique email
@@ -323,15 +378,18 @@ app/
   views/
     repair_requests/                          # index, show, new, edit, _form, _list, _stats, destroy.turbo_stream
     repair_updates/                           # index, show, new, edit, _form, _list, destroy.turbo_stream
-    shared/                                   # header, footer, flash, form_errors, pagination
+    shared/                                   # header, footer, flash, app_error panel, form_errors, pagination
     layouts/application.html.erb              # module script, stylesheet, shell
-  assets/stylesheets/application.css          # responsive design for queue, forms, detail, notes
-  javascript/application.js                   # Turbo + Stimulus entry point
+  assets/stylesheets/application.css          # responsive design, loading/error states, focus-visible styles
+  javascript/
+    application.js                            # Turbo + Stimulus entry point
+    controllers/app_feedback_controller.js    # submit lock, error panel + retry, focus restoration, loading
+    controllers/form_validation_controller.js # progressive client-side field validation
 config/
   routes.rb                                   # /, /repair_requests CRUD, /repair_updates CRUD, /up
   boot.rb                                     # Windows non-ASCII path fallback for bootsnap
 db/
-  migrate/                                    # Task 5 tables + Task 6 FK/CHECK/index integrity migration
+  migrate/                                    # Task 5 tables, Task 6 integrity migration, Task 7 priority index
   schema.rb                                   # generated schema (defaults, indexes, FKs, checks)
   seeds.rb                                    # idempotent demo data
 docs/
@@ -339,10 +397,17 @@ docs/
   data-model.md                               # Task 6 per-table description, delete policy, indexes
   er-diagram.svg / .png                       # Task 6 ER diagram (vector + raster)
   route-contract.md                           # Task 6 full Track B route contract & verification map
-  test-run.txt                                # captured output of the full test run
+  test-run.txt                                # Task 6 captured server run (78 runs, historical)
+  task7-walkthrough.md                        # Task 7 screens, screenshots and manual user-story walkthrough
+  task7-submission.md                         # concise Task 7 screens + screenshots + run instructions
+  task7-test-run.txt                          # captured Task 7 server test output (80 runs)
+  system-test-run.txt                         # captured Headless Chrome system test output (11 runs)
+  screenshots/                                # Task 7 screenshots (desktop, mobile, loading/error states)
 test/
+  application_system_test_case.rb             # Headless Chrome + Capybara/Selenium harness
   models/                                     # validations, associations, DB integrity/constraints
   integration/                                # RepairRequests/RepairUpdates routes, frames/streams, health
+  system/                                     # real-browser main flows, validation, error/retry, console checks
 Procfile.dev                                  # web + js processes for bin/dev
 .env.example                                  # documented optional configuration
 Gemfile / Gemfile.lock                        # locked Ruby dependencies
@@ -369,7 +434,7 @@ package.json / package-lock.json              # locked JavaScript dependencies
 - Seeded demo data: 2 students, 2 staff members, 5 requests across all four statuses and 3 repair notes.
   The full schema, CHECK constraints, indexes and normalization notes are in [`docs/data-model.md`](docs/data-model.md).
 
-## Task 5 and Task 6 scope
+## Task 5, Task 6 and Task 7 scope
 
 **Task 5 deliverables included:** chosen topic, target users, user stories and entity relationships in
 the [one-page brief](docs/project-brief.md); locked **Rails + Turbo** approach; one Git repository;
@@ -392,10 +457,27 @@ and npm dependencies; `.env.example`; README with prerequisites/setup/run/test.
   README and [docs/route-contract.md](docs/route-contract.md); captured full test run in
   [docs/test-run.txt](docs/test-run.txt).
 
-**Deliberately outside Task 6:** authentication/sign-in, per-user authorization and scoping, file or
-photo uploads, email/notifications, automatic note-to-status transitions, full-text search and per-page
-overrides. The Task 6 submission package for Teams is: repository link, ER diagram, route reference and
-full test-run output.
+**Task 7 deliverables included:**
+
+- client-side form validation with inline messages, `aria-invalid`/`aria-describedby` and first-error
+  focus; server `422` field errors remain visible next to the offending controls with entered values;
+- disabled submit buttons with `Saving…` / `Applying…` while requests are in flight; success flash
+  confirmations; confirmation dialogs for deleting requests and notes;
+- explicit loading states on list frames, empty states throughout, and a unified readable error panel
+  with a working **Retry** for network failures, server `5xx` responses and missing frames;
+- frame-scoped filter/sort/pagination updates with URL query sync (`data-turbo-action="advance"`),
+  optional `priority` filter on requests, in-place Turbo Stream deletes with preserved frames/filters
+  and focus moved to the confirmation message;
+- responsive/semantic/accessible styling (including 390 px mobile layout and reduced-motion spinner);
+- 11 real Headless-Chrome system tests plus expanded server tests; screenshots and a manual
+  user-story walkthrough in [docs/task7-walkthrough.md](docs/task7-walkthrough.md), with a
+  Teams-ready summary in [docs/task7-submission.md](docs/task7-submission.md). The Task 7 submission
+  package is: repository link, implemented screens with screenshots and run instructions.
+
+**Deliberately outside Tasks 6–7:** authentication/sign-in, per-user authorization and ownership
+scoping, file or photo uploads, email/notifications, automatic note-to-status transitions, full-text
+search and per-page overrides. The Task 6 Teams package remains: repository link, ER diagram, route
+reference and full test-run output.
 
 ## Windows notes
 

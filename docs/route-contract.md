@@ -3,6 +3,8 @@
 DormFix is a server-rendered Rails 8.1 application using **Track B — Rails + Turbo**. Every route
 returns HTML or a Turbo Stream fragment; there is no JSON API. This document is the complete Task 6
 contract: conventions, frame ids, Turbo Stream templates, error shape, and one row per route.
+The Task 7 client keeps this server contract and adds the optional `priority` list filter, URL-synced
+frame queries and progressive enhancement (see [task7-walkthrough.md](task7-walkthrough.md)).
 The same route reference with examples is also in the [README](../README.md#route-reference-task-6).
 
 Related documents: [Data model](data-model.md) · [ER diagram](er-diagram.svg) ·
@@ -69,6 +71,7 @@ Related documents: [Data model](data-model.md) · [ER diagram](er-diagram.svg) �
 | both lists | `page` | positive scalar page number | `1` for missing, non-numeric, non-scalar (array/object), zero or negative; a page beyond the last page clamps to the last page |
 | both lists | per page | fixed `5` records per page | no `per_page` override is accepted |
 | `repair_requests` | `status` | `open`, `in_progress`, `resolved`, `cancelled` | missing or unknown value means all statuses |
+| `repair_requests` | `priority` | `low`, `normal`, `urgent` | missing, non-scalar or unknown value means all priorities; combines with `status` |
 | `repair_updates` | `author_id` | id of a seeded staff user | missing, non-scalar, unknown, student id or non-numeric value means all staff authors |
 | both lists | `sort` | `newest` (created_at DESC, id DESC) or `oldest` (created_at ASC, id ASC) | `newest`; any other value falls back to `newest` |
 
@@ -98,7 +101,7 @@ If either condition is not met, a delete responds with `302 Found`. The template
 | `DELETE /repair_updates/:id?stream=list` | `app/views/repair_updates/destroy.turbo_stream.erb` | `<turbo-stream action="update" target="repair_updates_list">` re-renders the notes list partial (filter form, cards, pagination after deletion); `<turbo-stream action="replace" target="flash">` updates the flash notice |
 
 The delete forms in the collection lists carry hidden parameters `stream=list` plus the current
-`status`/`author_id`, `sort` and `page` values, so the refreshed list keeps the same view. `flash` is the
+`status`/`priority` or `author_id`, `sort` and `page` values, so the refreshed list keeps the same view. `flash` is the
 stable wrapper `<div id="flash" class="flash-stack" aria-live="polite">` present on every page. A delete
 from a request's detail page does **not** send `stream=list`; it falls back to the `302` redirect.
 
@@ -113,7 +116,7 @@ Seven RESTful routes (`resources :repair_requests`); `PUT` is accepted as an ali
 
 | Method and path | Action | Example request | Success response | Failure responses |
 | --- | --- | --- | --- | --- |
-| `GET /repair_requests` (also `GET /`) | `repair_requests#index` | `GET /repair_requests?status=open&sort=oldest&page=1` (all query params optional) | `200 OK`; page with `<turbo-frame id="repair_requests_list">` containing filter form, up to 5 cards per page (2 open cards with seed data), pagination summary (`Page 1 of 1` for this example); card links to show/edit | Invalid `status`/`sort`/`page` fall back as described above (`200`); no 400/404 for unknown values |
+| `GET /repair_requests` (also `GET /`) | `repair_requests#index` | `GET /repair_requests?status=open&priority=urgent&sort=oldest&page=1` (all query params optional) | `200 OK`; page with `<turbo-frame id="repair_requests_list">` containing filter form with Status/Priority/Order, up to 5 cards per page (`Desk lamp socket sparks` with seed data), pagination summary (`Page 1 of 1` for this example); card links to show/edit | Invalid `status`/`priority`/`sort`/`page` fall back as described above (`200`); no 400/404 for unknown values |
 | `GET /repair_requests/new` | `new` | `GET /repair_requests/new` | `200 OK`; new form inside `<turbo-frame id="repair_request_form">`; requester options are students, assignee options are staff | n/a |
 | `POST /repair_requests` | `create` | `POST /repair_requests` with `repair_request[...]` form parameters (example below) | `201` is not used on Track B; `302 Found` to `/repair_requests/:id` with flash “Repair request was created.” | `422 Unprocessable Entity`; same `repair_request_form` frame re-rendered with `.form-errors`, field errors and retained input |
 | `GET /repair_requests/:id` | `show` | `GET /repair_requests/2` | `200 OK`; request detail, status/priority chips, metadata, existing repair notes and Add note/Edit/Delete controls | `404 Not Found` for a missing id |
