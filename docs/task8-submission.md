@@ -2,6 +2,7 @@
 
 - **Repository:** <https://github.com/zhangbo20050913-crypto/-dormfix>
 - **Branch:** `main` · **Author:** Zhang Bo · **Stack:** Rails 8.1 + Turbo + SQLite
+
 **Track:** B — Rails + Turbo (single server-rendered Rails application)
 
 ## Submission status

@@ -17,12 +17,12 @@
 | 02 | Problem and target users | ~0:37 | 02-problem | Problem and users slide — scattered reports, students, maintenance staff, three core user stories |
 | 03 | Data model and ER diagram | ~1:06 | 03-data | ER diagram slide — users, repair_requests and repair_updates relationships, constraints and indexes |
 | 04 | One request flow: creating a repair request | ~1:11 | 04-flow | Request flow slide — browser form → POST /repair_requests → controller → model → SQLite → 302 detail |
-| 05 | Server contract decisions | ~1:10 | 05-server | Server contract slide — REST routes, response statuses, validation errors, frames and streams, query whitelist |
+| 05 | Server contract decisions | ~1:11 | 05-server | Server contract slide — REST routes, response statuses, validation errors, frames and streams, query whitelist |
 | 06 | Key frontend decisions | ~1:00 | 06-frontend | Frontend decisions slide — server HTML as source of truth, Turbo Frames/Streams, two Stimulus controllers, accessibility |
 | 07 | Live demonstration — frame filters and URL state | ~0:18 | 07-demo-filter | Live app at /repair_requests — select Status Open, Priority Urgent, Order Oldest first, click Apply filters |
 | 08 | Live demonstration — validation error and create | ~0:24 | 08-demo-validate-create | Live app — submit empty new request (inline validation errors), fill fields, submit, land on detail page |
 | 09 | Live demonstration — edit, assign and streamed delete | ~0:19 | 09-demo-edit-delete | Live app — edit the new request (assign Wang Fang, set In progress), save; then delete it from the queue with confirmation |
-| 10 | Live demonstration — repair notes CRUD | ~0:26 | 10-demo-notes | Live app — open Shower drain is blocked, add a note as Wang Fang, edit it, then delete it with confirmation |
+| 10 | Live demonstration — repair notes CRUD | ~0:25 | 10-demo-notes | Live app — open Shower drain is blocked, add a note as Wang Fang, edit it, then delete it with confirmation |
 | 11 | Test suite and quality gates | ~0:34 | 11-tests | Testing slide — server suite 80 tests / 703 assertions; Headless Chrome 11 system tests / 144 assertions; RuboCop and Brakeman |
 | 12 | What I would improve next | ~0:36 | 12-improvements | Improvements and closing slide — authentication and ownership, photos and notifications, real-time broadcasts, deployment and broader coverage |
 
@@ -60,13 +60,13 @@
 
 > Let me follow one feature end to end: creating a repair request. The client opens GET /repair_requests/new. RepairRequestsController builds a new request and loads students for the requester select and staff for the optional assignee select. The form is wrapped in a Turbo Frame and enhanced by a small Stimulus validation controller. When the user submits, the browser checks obvious errors first. If the input is valid, Turbo sends POST /repair_requests with the nested request parameters and CSRF token. The router reaches the create action, where strong parameters permit only the defined fields. The RepairRequest model validates required fields, lengths and enum values, and applies role rules: the requester must be a student, and the assignee must be an existing staff member. If valid, Active Record inserts one row into SQLite; the database enforces not-null, check and foreign-key rules again. On success, the controller returns a 302 redirect to the detail page with a flash message. On failure, nothing is saved: a 422 response re-renders the form with field-level errors and the entered values intact.
 
-### 05 · Server contract decisions · ~1:10
+### 05 · Server contract decisions · ~1:11
 
 **File:** `05-server` · **On screen (do not read):** Server contract slide — REST routes, response statuses, validation errors, frames and streams, query whitelist
 
 **Read aloud:**
 
-> DormFix follows Track B: server-rendered Rails plus Turbo, with no JSON API. Both resources, repair requests and repair updates, expose seven RESTful routes with plural names and snake_case parameters. Successful creates and updates redirect with 302 and a flash notice. Validation failures return 422 HTML with one error format: a summary, a field-level message beside each offending input, ARIA invalid attributes, and retained values. Missing records return 404. Collections accept page, a whitelisted sort, and status plus priority for requests or author for notes. Pages hold five records, invalid query values fall back safely, and index actions eager load associations to avoid N-plus-one queries. Deleting redirects for HTML, or returns a Turbo Stream when the list stream is requested and Turbo Stream is negotiated, updating the list frame, counters and flash. The four fixed frames are repair_requests_list, repair_request_form, repair_updates_list and repair_update_form.
+> DormFix follows Track B: server-rendered Rails plus Turbo, with no JSON API. Both resources, repair requests and repair updates, expose seven RESTful routes with plural names and snake_case parameters. Successful creates and updates redirect with 302 and a flash notice. Validation failures return 422 HTML with one error format: a summary, a field-level message beside each offending input, ARIA invalid attributes, and retained values. Missing records return 404. Collections accept page, a whitelisted sort, and status plus priority for requests or author for notes. Pages hold five records, invalid query values fall back safely, and index actions eager load associations to avoid N-plus-one queries. Deleting redirects for HTML, or returns a Turbo Stream when the list stream is requested and Turbo Stream is negotiated, updating the list frame, counters where present, and flash. The four fixed frames are repair_requests_list, repair_request_form, repair_updates_list and repair_update_form.
 
 ### 06 · Key frontend decisions · ~1:00
 
@@ -98,15 +98,15 @@
 
 **Read aloud:**
 
-> From the detail page I can edit the request. I will assign it to Wang Fang, move it to In progress and save. The page now shows the assignee and status with a confirmation. When a request is no longer needed, deleting from the queue asks for confirmation; a Turbo Stream removes just that card and updates the totals in place.
+> From the detail page I can edit the request. I will assign it to Wang Fang, move it to In progress and save. The page now shows the assignee and status with a confirmation. When a request is no longer needed, I can delete it from the queue. After I confirm, a Turbo Stream removes just that card and updates the totals in place.
 
-### 10 · Live demonstration — repair notes CRUD · ~0:26
+### 10 · Live demonstration — repair notes CRUD · ~0:25
 
 **File:** `10-demo-notes` · **On screen (do not read):** Live app — open Shower drain is blocked, add a note as Wang Fang, edit it, then delete it with confirmation
 
 **Read aloud:**
 
-> Finally, let us follow the repair notes. I will open the seeded request, Shower drain is blocked, and add a note. I choose Wang Fang as the author and say that the plumber visited and cleared the drain. After saving, the note appears in the request history. I can edit the note, and then delete it with confirmation; both actions return me to the same request with a flash message. The detail page always shows the request together with its related notes.
+> Finally, let us follow the repair notes. I will open the seeded request, Shower drain is blocked, and add a note. I choose Wang Fang as the author and say that the plumber visited and cleared the drain. After saving, the note appears in the request history. I can edit the note, and then delete it; both actions return me to the same request with a flash message. The detail page always shows the request together with its related notes.
 
 ### 11 · Test suite and quality gates · ~0:34
 
