@@ -11,7 +11,7 @@ a read-only preview of the repair queue and automated tests. The full write work
 left for later course tasks.
 
 - **Repository:** <https://github.com/zhangbo20050913-crypto/-dormfix>
-- **One-page project brief:** [`docs/project-brief.md`](docs/project-brief.md)
+- **One-page project brief:** [`docs/project-brief.md`](docs/project-brief.md) ([printable PDF](docs/project-brief.pdf))
 - **Author:** Zhang Bo
 
 ## Stack
@@ -201,7 +201,7 @@ db/
   migrate/                                    # users, repair_requests, repair_updates
   schema.rb                                   # generated schema (defaults, indexes, FKs)
   seeds.rb                                    # idempotent demo data
-docs/project-brief.md                         # one-page Task 5 brief
+docs/project-brief.md / .pdf                  # one-page Task 5 brief (source + printable copy)
 test/
   models/                                     # validation, association, DB-constraint tests
   integration/                                # page, health and asset-tag tests
