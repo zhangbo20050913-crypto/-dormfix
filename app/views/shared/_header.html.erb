@@ -1,0 +1,25 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="<%= root_path %>" aria-label="DormFix home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-8.5Z"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        DormFix
+        <span class="brand-sub">Repair request desk</span>
+      </span>
+    </a>
+
+    <div class="header-tools">
+      <nav class="site-nav" aria-label="Primary">
+        <%= link_to "Repair requests", repair_requests_path,
+                    class: "nav-link #{'is-active' if nav_active?(repair_requests_path)}",
+                    aria: { current: ("page" if nav_active?(repair_requests_path)) } %>
+      </nav>
+      <%= link_to "+ New request", new_repair_request_path, class: "nav-cta" %>
+      <span class="stage-badge">Task 6 · CRUD desk</span>
+    </div>
+  </div>
+</header>

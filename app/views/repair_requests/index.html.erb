@@ -1,118 +1,28 @@
 <% content_for :title, "DormFix · Dormitory repair requests" %>
 
-<a class="skip-link" href="#main-content">Skip to main content</a>
-
-<header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="<%= root_path %>" aria-label="DormFix home">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" focusable="false">
-          <path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-8.5Z"/>
-        </svg>
-      </span>
-      <span class="brand-text">
-        DormFix
-        <span class="brand-sub">Repair request desk</span>
-      </span>
-    </a>
-    <span class="stage-badge">Task 5 · Setup preview</span>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="eyebrow">Dormitory maintenance, one shared queue</p>
+    <h1 id="hero-title">Repairs, tracked from report to resolution.</h1>
+    <p class="hero-lede">
+      DormFix gives students and residence staff one place to report faults, triage urgent jobs
+      and follow every request to the end — instead of losing it in a group chat.
+    </p>
   </div>
-</header>
 
-<main id="main-content" class="container">
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <p class="eyebrow">Dormitory maintenance, one shared queue</p>
-      <h1 id="hero-title">Repairs, tracked from report to resolution.</h1>
-      <p class="hero-lede">
-        DormFix gives students and residence staff one place to report faults, triage urgent jobs
-        and follow every request to the end — instead of losing it in a group chat.
-      </p>
+  <%= render "repair_requests/stats" %>
+</section>
+
+<section class="requests-section" aria-labelledby="requests-title">
+  <div class="section-head">
+    <div>
+      <p class="section-kicker">Queue snapshot</p>
+      <h2 id="requests-title">Repair requests</h2>
     </div>
-
-    <dl class="stats" aria-label="Repair request totals">
-      <div class="stat stat-total">
-        <dt>Total requests</dt>
-        <dd><%= @total_requests %></dd>
-      </div>
-      <div class="stat">
-        <dt>Open</dt>
-        <dd><%= @status_counts.fetch("open", 0) %></dd>
-      </div>
-      <div class="stat">
-        <dt>In progress</dt>
-        <dd><%= @status_counts.fetch("in_progress", 0) %></dd>
-      </div>
-      <div class="stat">
-        <dt>Resolved</dt>
-        <dd><%= @status_counts.fetch("resolved", 0) %></dd>
-      </div>
-      <div class="stat">
-        <dt>Cancelled</dt>
-        <dd><%= @status_counts.fetch("cancelled", 0) %></dd>
-      </div>
-    </dl>
-  </section>
-
-  <section class="requests-section" aria-labelledby="requests-title">
-    <div class="section-head">
-      <div>
-        <p class="section-kicker">Queue snapshot</p>
-        <h2 id="requests-title">Repair requests</h2>
-      </div>
-      <p class="section-note"><%= pluralize(@total_requests, "request") %> · newest first · read-only preview</p>
-    </div>
-
-    <% if @repair_requests.any? %>
-      <ul class="request-grid">
-        <% @repair_requests.each do |request| %>
-          <li>
-            <article class="request-card status-<%= request.status %>">
-              <div class="card-top">
-                <div class="card-tags">
-                  <span class="chip chip-status"><%= request.status.humanize %></span>
-                  <span class="chip chip-priority priority-<%= request.priority %>"><%= request.priority.humanize %> priority</span>
-                </div>
-                <span class="category"><%= request.category.humanize %></span>
-              </div>
-
-              <h3><%= request.title %></h3>
-              <p class="description"><%= request.description %></p>
-
-              <dl class="meta">
-                <div>
-                  <dt>Room</dt>
-                  <dd><%= request.room %></dd>
-                </div>
-                <div>
-                  <dt>Reported by</dt>
-                  <dd><%= request.requester.name %></dd>
-                </div>
-                <div>
-                  <dt>Assigned to</dt>
-                  <dd><%= request.assignee&.name || "Unassigned" %></dd>
-                </div>
-              </dl>
-
-              <div class="card-footer">
-                <span><%= pluralize(request.repair_updates.size, "repair note") %></span>
-                <span>Reported <%= request.created_at.strftime("%b %d, %Y") %></span>
-              </div>
-            </article>
-          </li>
-        <% end %>
-      </ul>
-    <% else %>
-      <p class="empty-state">
-        No repair requests yet. Run <code>bundle exec rails db:setup</code> to load the demo data.
-      </p>
-    <% end %>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="container footer-inner">
-    <p><strong>DormFix</strong> · Dormitory repair request desk</p>
-    <p>Rails 8.1 · Turbo · SQLite</p>
+    <%= link_to "+ New repair request", new_repair_request_path, class: "button button-primary" %>
   </div>
-</footer>
+
+  <%= turbo_frame_tag "repair_requests_list", class: "list-frame" do %>
+    <%= render "repair_requests/list" %>
+  <% end %>
+</section>

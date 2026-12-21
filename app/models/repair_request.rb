@@ -13,15 +13,22 @@ class RepairRequest < ApplicationRecord
   validates :room, presence: true, length: { maximum: 50 }
   validates :description, presence: true, length: { maximum: 2000 }
 
+  validate :requester_must_be_student
   validate :assignee_must_be_staff
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
   private
 
-  def assignee_must_be_staff
-    return if assignee.nil?
+  def requester_must_be_student
+    return if requester.nil?
 
-    errors.add(:assignee, "must be a staff member") unless assignee.staff?
+    errors.add(:requester, "must be a student") unless requester.student?
+  end
+
+  def assignee_must_be_staff
+    return if assignee.nil? && assignee_id.blank?
+
+    errors.add(:assignee, "must be a staff member") if assignee.nil? || !assignee.staff?
   end
 end

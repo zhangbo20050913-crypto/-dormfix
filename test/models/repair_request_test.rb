@@ -61,6 +61,30 @@ class RepairRequestTest < ActiveSupport::TestCase
     assert request.valid?
   end
 
+  test "rejects a staff member as requester" do
+    request = RepairRequest.new(
+      requester: users(:wang), title: "Reported by staff", room: "A1-101",
+      description: "Only students should submit repair requests.", category: :other
+    )
+
+    assert_not request.valid?
+    assert_includes request.errors[:requester], "must be a student"
+  end
+
+  test "rejects an assignee id that does not resolve to a staff user" do
+    attributes = {
+      requester: users(:lin), title: "Unknown assignee", room: "B2-202",
+      description: "The assignee id is present but no such user exists.", category: :other
+    }
+
+    [ 999_999, "abc" ].each do |bad_assignee_id|
+      request = RepairRequest.new(attributes.merge(assignee_id: bad_assignee_id))
+
+      assert_not request.valid?, "expected assignee_id=#{bad_assignee_id.inspect} to be invalid"
+      assert_includes request.errors[:assignee], "must be a staff member"
+    end
+  end
+
   test "destroying a request also destroys its repair updates" do
     request = repair_requests(:blocked_drain)
 

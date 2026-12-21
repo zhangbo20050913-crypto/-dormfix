@@ -1,0 +1,80 @@
+<%= form_with model: repair_request, class: "record-form", data: { turbo_frame: "_top" } do |form| %>
+  <%= render "shared/form_errors", record: repair_request %>
+
+  <div class="form-grid">
+    <div class="field field-wide">
+      <%= form.label :title, "Title" %>
+      <%= form.text_field :title, **field_aria(repair_request, :title),
+                          maxlength: 120, required: true, placeholder: "Short summary of the fault",
+                          autofocus: repair_request.new_record? %>
+      <p class="field-hint">A clear one-line summary shown on the queue card. Up to 120 characters.</p>
+      <%= field_error(repair_request, :title) %>
+    </div>
+
+    <div class="field">
+      <%= form.label :room, "Room" %>
+      <%= form.text_field :room, **field_aria(repair_request, :room),
+                          maxlength: 50, required: true, placeholder: "e.g. B3-412" %>
+      <p class="field-hint">Dormitory building and room number.</p>
+      <%= field_error(repair_request, :room) %>
+    </div>
+
+    <div class="field">
+      <%= form.label :category, "Category" %>
+      <%= form.select :category,
+                      RepairRequest.categories.keys.map { |value| [ value.humanize, value ] },
+                      {}, { required: true, **field_aria(repair_request, :category) } %>
+      <%= field_error(repair_request, :category) %>
+    </div>
+
+    <div class="field">
+      <%= form.label :requester_id, "Reported by" %>
+      <%= form.collection_select :requester_id, @requesters, :id, :name,
+                                 { include_blank: "Choose a student" },
+                                 { required: true, **field_aria(repair_request, :requester) } %>
+      <p class="field-hint">New requests are filed by seeded student accounts.</p>
+      <%= field_error(repair_request, :requester) %>
+    </div>
+
+    <div class="field">
+      <%= form.label :assignee_id, "Assigned to" %>
+      <%= form.collection_select :assignee_id, @assignees, :id, :name,
+                                 { include_blank: "Unassigned" },
+                                 { **field_aria(repair_request, :assignee) } %>
+      <p class="field-hint">Optional. Only staff members can be assigned.</p>
+      <%= field_error(repair_request, :assignee) %>
+    </div>
+
+    <div class="field">
+      <%= form.label :priority, "Priority" %>
+      <%= form.select :priority,
+                      RepairRequest.priorities.keys.map { |value| [ value.humanize, value ] },
+                      {}, { required: true, **field_aria(repair_request, :priority) } %>
+      <%= field_error(repair_request, :priority) %>
+    </div>
+
+    <div class="field">
+      <%= form.label :status, "Status" %>
+      <%= form.select :status,
+                      RepairRequest.statuses.keys.map { |value| [ value.humanize, value ] },
+                      {}, { required: true, **field_aria(repair_request, :status) } %>
+      <%= field_error(repair_request, :status) %>
+    </div>
+
+    <div class="field field-wide">
+      <%= form.label :description, "Description" %>
+      <%= form.text_area :description, **field_aria(repair_request, :description),
+                         rows: 5, maxlength: 2000, required: true,
+                         placeholder: "What is wrong, where exactly is it, and when did you notice it?" %>
+      <p class="field-hint">Up to 2,000 characters. Mention anything that helps staff find and assess the fault.</p>
+      <%= field_error(repair_request, :description) %>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit(repair_request.persisted? ? "Save changes" : "Create repair request", class: "button button-primary") %>
+    <%= link_to "Cancel",
+                repair_request.persisted? ? repair_request_path(repair_request) : repair_requests_path,
+                class: "button button-secondary", data: { turbo_frame: "_top" } %>
+  </div>
+<% end %>

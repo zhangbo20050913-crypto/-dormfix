@@ -1,0 +1,86 @@
+<%= form_with url: repair_requests_path, method: :get, class: "filter-form",
+              data: { turbo_frame: "repair_requests_list" }, role: "search",
+              aria: { label: "Filter and sort repair requests" } do |form| %>
+  <div class="filter-field">
+    <%= form.label :status, "Status" %>
+    <%= form.select :status,
+                    options_for_select([ [ "All statuses", "" ] ] + RepairRequest.statuses.keys.map { |status| [ status.humanize, status ] }, @status.to_s),
+                    {}, class: "filter-select" %>
+  </div>
+  <div class="filter-field">
+    <%= form.label :sort, "Order" %>
+    <%= form.select :sort,
+                    options_for_select([ [ "Newest first", "newest" ], [ "Oldest first", "oldest" ] ], @sort),
+                    {}, class: "filter-select" %>
+  </div>
+  <div class="filter-actions">
+    <%= form.submit "Apply filters", name: nil, class: "button button-secondary button-small" %>
+    <%= link_to "Clear", repair_requests_path, class: "text-link" %>
+  </div>
+<% end %>
+
+<% if @repair_requests.any? %>
+  <ul class="request-grid" aria-label="Repair requests">
+    <% @repair_requests.each do |request| %>
+      <li id="<%= dom_id(request) %>">
+        <article class="request-card status-<%= request.status %>">
+          <div class="card-top">
+            <div class="card-tags">
+              <span class="chip chip-status"><%= request.status.humanize %></span>
+              <span class="chip chip-priority priority-<%= request.priority %>"><%= request.priority.humanize %> priority</span>
+            </div>
+            <span class="category"><%= request.category.humanize %></span>
+          </div>
+
+          <h3><%= link_to request.title, repair_request_path(request), data: { turbo_frame: "_top" } %></h3>
+          <p class="description"><%= request.description %></p>
+
+          <dl class="meta">
+            <div>
+              <dt>Room</dt>
+              <dd><%= request.room %></dd>
+            </div>
+            <div>
+              <dt>Reported by</dt>
+              <dd><%= request.requester.name %></dd>
+            </div>
+            <div>
+              <dt>Assigned to</dt>
+              <dd><%= request.assignee&.name || "Unassigned" %></dd>
+            </div>
+          </dl>
+
+          <div class="card-footer">
+            <span><%= pluralize(request.repair_updates.size, "repair note") %></span>
+            <span>Reported <%= request.created_at.strftime("%b %d, %Y") %></span>
+          </div>
+
+          <div class="card-actions">
+            <%= link_to "View", repair_request_path(request), class: "text-link", data: { turbo_frame: "_top" } %>
+            <%= link_to "Edit", edit_repair_request_path(request), class: "text-link", data: { turbo_frame: "_top" } %>
+            <%= button_to "Delete", repair_request_path(request), method: :delete,
+                          params: { stream: "list", status: @status, sort: @sort, page: @page.page }.compact,
+                          class: "link-button link-button-danger",
+                          form: { class: "inline-form", data: { turbo_confirm: "Delete this repair request and its repair notes?" } } %>
+          </div>
+        </article>
+      </li>
+    <% end %>
+  </ul>
+
+  <%= render "shared/pagination",
+             paginator: @page,
+             page_path: ->(page) { repair_requests_path(status: @status, sort: @sort, page: page) },
+             label: "Repair request pages" %>
+<% else %>
+  <div class="empty-state">
+    <p class="empty-title">No repair requests match this view.</p>
+    <p>
+      <% if @status %>
+        Try another status or <%= link_to "show all requests", repair_requests_path, class: "text-link" %>.
+      <% else %>
+        <%= link_to "Create the first repair request", new_repair_request_path, class: "text-link", data: { turbo_frame: "_top" } %>.
+      <% end %>
+    </p>
+  </div>
+<% end %>

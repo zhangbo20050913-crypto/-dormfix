@@ -1,0 +1,22 @@
+<dl class="stats" id="repair_requests_stats" aria-label="Repair request totals">
+  <div class="stat stat-total">
+    <dt>Total requests</dt>
+    <dd><%= @total_requests %></dd>
+  </div>
+  <div class="stat">
+    <dt>Open</dt>
+    <dd><%= @status_counts.fetch("open", 0) %></dd>
+  </div>
+  <div class="stat">
+    <dt>In progress</dt>
+    <dd><%= @status_counts.fetch("in_progress", 0) %></dd>
+  </div>
+  <div class="stat">
+    <dt>Resolved</dt>
+    <dd><%= @status_counts.fetch("resolved", 0) %></dd>
+  </div>
+  <div class="stat">
+    <dt>Cancelled</dt>
+    <dd><%= @status_counts.fetch("cancelled", 0) %></dd>
+  </div>
+</dl>

@@ -1,0 +1,92 @@
+<% content_for :title, "#{@repair_request.title} · DormFix" %>
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <%= link_to "Repair requests", repair_requests_path %>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page"><%= @repair_request.title %></span>
+</nav>
+
+<section class="detail-hero status-<%= @repair_request.status %>" aria-labelledby="request-title">
+  <div class="detail-copy">
+    <div class="card-tags">
+      <span class="chip chip-status"><%= @repair_request.status.humanize %></span>
+      <span class="chip chip-priority priority-<%= @repair_request.priority %>"><%= @repair_request.priority.humanize %> priority</span>
+      <span class="chip chip-category"><%= @repair_request.category.humanize %></span>
+    </div>
+    <h1 id="request-title"><%= @repair_request.title %></h1>
+    <p class="detail-description"><%= @repair_request.description %></p>
+  </div>
+
+  <div class="detail-actions">
+    <%= link_to "Edit request", edit_repair_request_path(@repair_request), class: "button button-primary" %>
+    <%= button_to "Delete request", repair_request_path(@repair_request), method: :delete,
+                  class: "button button-danger",
+                  form: { class: "inline-form", data: { turbo_confirm: "Delete this repair request and all of its repair notes?" } } %>
+  </div>
+</section>
+
+<section class="panel detail-panel" aria-label="Request details">
+  <h2 class="panel-title">Request details</h2>
+  <dl class="detail-meta">
+    <div>
+      <dt>Room</dt>
+      <dd><%= @repair_request.room %></dd>
+    </div>
+    <div>
+      <dt>Category</dt>
+      <dd><%= @repair_request.category.humanize %></dd>
+    </div>
+    <div>
+      <dt>Priority</dt>
+      <dd><%= @repair_request.priority.humanize %></dd>
+    </div>
+    <div>
+      <dt>Status</dt>
+      <dd><%= @repair_request.status.humanize %></dd>
+    </div>
+    <div>
+      <dt>Reported by</dt>
+      <dd><%= @repair_request.requester.name %></dd>
+    </div>
+    <div>
+      <dt>Assigned to</dt>
+      <dd><%= @repair_request.assignee&.name || "Unassigned" %></dd>
+    </div>
+    <div>
+      <dt>Reported</dt>
+      <dd><%= @repair_request.created_at.strftime("%b %d, %Y · %H:%M") %></dd>
+    </div>
+    <div>
+      <dt>Last updated</dt>
+      <dd><%= @repair_request.updated_at.strftime("%b %d, %Y · %H:%M") %></dd>
+    </div>
+  </dl>
+</section>
+
+<section id="repair_updates" class="notes-section" aria-labelledby="repair-updates-title">
+  <div class="section-head">
+    <div>
+      <p class="section-kicker">Progress history</p>
+      <h2 id="repair-updates-title">Repair notes <span class="count-badge"><%= @repair_updates.size %></span></h2>
+    </div>
+  </div>
+
+  <% if @repair_updates.any? %>
+    <ol class="notes-list">
+      <% @repair_updates.each do |note| %>
+        <li class="panel note-card">
+          <div class="note-head">
+            <span class="note-author"><%= note.author.name %></span>
+            <time datetime="<%= note.created_at.iso8601 %>"><%= note.created_at.strftime("%b %d, %Y · %H:%M") %></time>
+          </div>
+          <p class="note-body"><%= note.body %></p>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <div class="panel empty-state">
+      <p class="empty-title">No repair notes yet.</p>
+      <p>Staff progress notes for this request will appear here.</p>
+    </div>
+  <% end %>
+</section>

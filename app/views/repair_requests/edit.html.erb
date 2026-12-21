@@ -1,0 +1,24 @@
+<% content_for :title, "Edit request · DormFix" %>
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <%= link_to "Repair requests", repair_requests_path %>
+  <span aria-hidden="true">/</span>
+  <%= link_to @repair_request.title, repair_request_path(@repair_request) %>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">Edit</span>
+</nav>
+
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Edit repair request</p>
+    <h1>Update the request details.</h1>
+    <p class="page-lede">Correct the room, category, priority, assignment or status. Existing repair notes are kept when the request is saved.</p>
+  </div>
+  <%= link_to "← Back to request", repair_request_path(@repair_request), class: "button button-quiet" %>
+</section>
+
+<%= turbo_frame_tag "repair_request_form", class: "form-frame" do %>
+  <section class="panel form-panel">
+    <%= render "form", repair_request: @repair_request %>
+  </section>
+<% end %>
