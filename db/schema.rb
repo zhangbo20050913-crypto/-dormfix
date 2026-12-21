@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_175216) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_185125) do
   create_table "repair_requests", force: :cascade do |t|
     t.integer "requester_id", null: false
     t.integer "assignee_id"
@@ -25,6 +25,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_175216) do
     t.index ["assignee_id"], name: "index_repair_requests_on_assignee_id"
     t.index ["created_at", "id"], name: "index_repair_requests_created_id"
     t.index ["created_at"], name: "index_repair_requests_on_created_at"
+    t.index ["priority", "created_at", "id"], name: "index_repair_requests_priority_created_id"
     t.index ["requester_id"], name: "index_repair_requests_on_requester_id"
     t.index ["status", "created_at", "id"], name: "index_repair_requests_status_created_id"
     t.index ["status", "priority"], name: "index_repair_requests_on_status_and_priority"

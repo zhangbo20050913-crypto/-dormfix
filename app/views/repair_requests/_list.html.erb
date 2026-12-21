@@ -1,10 +1,16 @@
 <%= form_with url: repair_requests_path, method: :get, class: "filter-form",
-              data: { turbo_frame: "repair_requests_list" }, role: "search",
+              data: { turbo_frame: "repair_requests_list", turbo_action: "advance" }, role: "search",
               aria: { label: "Filter and sort repair requests" } do |form| %>
   <div class="filter-field">
     <%= form.label :status, "Status" %>
     <%= form.select :status,
                     options_for_select([ [ "All statuses", "" ] ] + RepairRequest.statuses.keys.map { |status| [ status.humanize, status ] }, @status.to_s),
+                    {}, class: "filter-select", data: { frame_focus_fallback: true } %>
+  </div>
+  <div class="filter-field">
+    <%= form.label :priority, "Priority" %>
+    <%= form.select :priority,
+                    options_for_select([ [ "All priorities", "" ] ] + RepairRequest.priorities.keys.map { |priority| [ priority.humanize, priority ] }, @priority.to_s),
                     {}, class: "filter-select" %>
   </div>
   <div class="filter-field">
@@ -14,10 +20,13 @@
                     {}, class: "filter-select" %>
   </div>
   <div class="filter-actions">
-    <%= form.submit "Apply filters", name: nil, class: "button button-secondary button-small" %>
-    <%= link_to "Clear", repair_requests_path, class: "text-link" %>
+    <%= form.submit "Apply filters", name: nil, class: "button button-secondary button-small",
+                    data: { turbo_submits_with: "Applying…" } %>
+    <%= link_to "Clear", repair_requests_path, class: "text-link", data: { turbo_action: "advance" } %>
   </div>
 <% end %>
+
+<p class="frame-loading" role="status" aria-live="polite">Updating repair requests…</p>
 
 <% if @repair_requests.any? %>
   <ul class="request-grid" aria-label="Repair requests">
@@ -59,7 +68,7 @@
             <%= link_to "View", repair_request_path(request), class: "text-link", data: { turbo_frame: "_top" } %>
             <%= link_to "Edit", edit_repair_request_path(request), class: "text-link", data: { turbo_frame: "_top" } %>
             <%= button_to "Delete", repair_request_path(request), method: :delete,
-                          params: { stream: "list", status: @status, sort: @sort, page: @page.page }.compact,
+                          params: { stream: "list", status: @status, priority: @priority, sort: @sort, page: @page.page }.compact,
                           class: "link-button link-button-danger",
                           form: { class: "inline-form", data: { turbo_confirm: "Delete this repair request and its repair notes?" } } %>
           </div>
@@ -70,14 +79,14 @@
 
   <%= render "shared/pagination",
              paginator: @page,
-             page_path: ->(page) { repair_requests_path(status: @status, sort: @sort, page: page) },
+             page_path: ->(page) { repair_requests_path(status: @status, priority: @priority, sort: @sort, page: page) },
              label: "Repair request pages" %>
 <% else %>
   <div class="empty-state">
     <p class="empty-title">No repair requests match this view.</p>
     <p>
-      <% if @status %>
-        Try another status or <%= link_to "show all requests", repair_requests_path, class: "text-link" %>.
+      <% if @status || @priority %>
+        Try another filter or <%= link_to "show all requests", repair_requests_path, class: "text-link", data: { turbo_action: "advance" } %>.
       <% else %>
         <%= link_to "Create the first repair request", new_repair_request_path, class: "text-link", data: { turbo_frame: "_top" } %>.
       <% end %>

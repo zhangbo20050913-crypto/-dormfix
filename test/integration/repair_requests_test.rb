@@ -19,7 +19,9 @@ class RepairRequestsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#repair_requests_list"
-    assert_select "form[data-turbo-frame='repair_requests_list']"
+    assert_select "form[data-turbo-frame='repair_requests_list'][data-turbo-action='advance']"
+    assert_select "form[data-turbo-frame='repair_requests_list'] select[name='priority']"
+    assert_select ".frame-loading[role='status']", text: /Updating repair requests/
     assert_select "article.request-card", count: RepairRequest.count
     assert_select "article.request-card h3", text: "Desk lamp socket sparks"
     assert_select "article.request-card h3", text: "Shower drain is blocked"
@@ -46,6 +48,48 @@ class RepairRequestsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "article.request-card", count: RepairRequest.count
+  end
+
+  test "index filters by priority and combines it with status and sort" do
+    get repair_requests_path, params: { priority: "urgent" }
+
+    assert_response :success
+    assert_select "article.request-card", count: 1
+    assert_select "article.request-card h3", text: "Desk lamp socket sparks"
+    assert_select "select[name='priority'] option[selected][value='urgent']"
+
+    get repair_requests_path, params: { status: "in_progress", priority: "normal", sort: "oldest" }
+    assert_response :success
+    assert_select "article.request-card", count: 1
+    assert_select "article.request-card h3", text: "Shower drain is blocked"
+    assert_select "select[name='status'] option[selected][value='in_progress']"
+    assert_select "select[name='priority'] option[selected][value='normal']"
+
+    get repair_requests_path, params: { status: "open", priority: "low" }
+    assert_response :success
+    assert_select "article.request-card", count: 0
+    assert_select ".empty-state a[data-turbo-action='advance'][href='#{repair_requests_path}']", text: "show all requests"
+
+    get repair_requests_path, params: { priority: "impossible" }
+    assert_response :success
+    assert_select "article.request-card", count: RepairRequest.count
+  end
+
+  test "pagination links keep the active priority filter" do
+    5.times do |index|
+      RepairRequest.create!(
+        requester: users(:lin), title: "Urgent extra #{index}", room: "D3-20#{index}",
+        category: :electrical, description: "Extra urgent request for pagination.",
+        priority: :urgent, status: :open
+      )
+    end
+
+    get repair_requests_path, params: { status: "open", priority: "urgent", sort: "oldest" }
+    assert_response :success
+    assert_select "article.request-card", count: 5
+    assert_select ".pagination-current", text: "Page 1 of 2"
+    assert_select "a[rel='next'][href*='priority=urgent'][href*='status=open'][href*='sort=oldest'][href*='page=2']"
+    assert_select "a[rel='next'][data-turbo-action='advance']"
   end
 
   test "index sorts newest or oldest and falls back to newest for unknown sort values" do
@@ -162,6 +206,8 @@ class RepairRequestsTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#repair_request_form"
     assert_select "form[action='#{repair_requests_path}'][method='post']"
     assert_select "form.record-form[data-turbo-frame='_top']"
+    assert_select "form.record-form[data-controller='form-validation'][data-action='submit->form-validation#validate']"
+    assert_select "input[type='submit'][data-turbo-submits-with='Saving…']"
     assert_select "turbo-frame#repair_request_form a[data-turbo-frame='_top'][href='#{repair_requests_path}']",
                   text: "Cancel"
     assert_select "input[name='repair_request[title]']"
@@ -181,6 +227,7 @@ class RepairRequestsTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#repair_request_form"
     assert_select "form[action='#{repair_request_path(request)}']"
     assert_select "form.record-form[data-turbo-frame='_top']"
+    assert_select "form.record-form[data-controller='form-validation'][data-action='submit->form-validation#validate']"
     assert_select "turbo-frame#repair_request_form a[data-turbo-frame='_top'][href='#{repair_request_path(request)}']",
                   text: "Cancel"
     assert_select "input[name='_method'][value='patch']"
@@ -227,6 +274,7 @@ class RepairRequestsTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#repair_request_form"
     assert_select ".form-errors", text: /Title can't be blank/
     assert_select "#repair_request_title_error", text: /Title can't be blank/
+    assert_select "#repair_request_title_error[data-server-error='true']"
     assert_select "input[name='repair_request[title]'][aria-invalid='true']"
     assert_select "input[name='repair_request[room]'][value='C4-201']"
     assert_select "textarea[name='repair_request[description]']", text: "Keep this description."

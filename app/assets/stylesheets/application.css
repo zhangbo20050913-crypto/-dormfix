@@ -1309,3 +1309,96 @@ body {
     flex-direction: column;
   }
 }
+
+/* Task 7 — client feedback, loading states and focus treatment */
+.error-region {
+  flex: 0 0 auto;
+}
+
+.request-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin-top: 16px;
+  padding: 13px 16px;
+  border: 1px solid #f0b8b2;
+  border-left: 4px solid var(--red);
+  border-radius: 12px;
+  background: #fff4f3;
+  color: #7a1c14;
+  box-shadow: 0 8px 22px rgba(18, 38, 58, 0.07);
+}
+
+.request-error[hidden] {
+  display: none;
+}
+
+.request-error:focus {
+  outline: 3px solid var(--mint);
+  outline-offset: 3px;
+}
+
+.request-error-copy strong {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.request-error-copy p {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.frame-loading {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #e4f6f3;
+  color: #0b625c;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.frame-loading::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: dormfix-spin 0.7s linear infinite;
+}
+
+turbo-frame[aria-busy="true"] > .frame-loading {
+  display: flex;
+}
+
+turbo-frame[aria-busy="true"] > :not(.frame-loading) {
+  opacity: 0.55;
+}
+
+@keyframes dormfix-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.link-button:focus-visible,
+.pagination-link:focus-visible,
+.text-link:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-loading::before {
+    animation: none;
+  }
+}

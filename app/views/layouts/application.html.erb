@@ -20,11 +20,14 @@
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
-  <body>
+  <body data-controller="app-feedback">
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <%= render "shared/header" %>
     <div class="container flash-region">
       <%= render "shared/flash" %>
+    </div>
+    <div class="container error-region">
+      <%= render "shared/app_error" %>
     </div>
     <main id="main-content" class="container">
       <%= yield %>

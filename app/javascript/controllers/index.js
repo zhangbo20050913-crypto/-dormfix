@@ -4,5 +4,11 @@
 
 import { application } from "./application"
 
+import AppFeedbackController from "./app_feedback_controller"
+application.register("app-feedback", AppFeedbackController)
+
+import FormValidationController from "./form_validation_controller"
+application.register("form-validation", FormValidationController)
+
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)

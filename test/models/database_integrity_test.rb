@@ -20,6 +20,8 @@ class DatabaseIntegrityTest < ActiveSupport::TestCase
     assert connection.index_exists?(:users, :email, unique: true)
     assert connection.index_exists?(:repair_requests, [ :status, :created_at, :id ],
                                     name: "index_repair_requests_status_created_id")
+    assert connection.index_exists?(:repair_requests, [ :priority, :created_at, :id ],
+                                    name: "index_repair_requests_priority_created_id")
     assert connection.index_exists?(:repair_requests, [ :created_at, :id ],
                                     name: "index_repair_requests_created_id")
     assert connection.index_exists?(:repair_requests, :requester_id)

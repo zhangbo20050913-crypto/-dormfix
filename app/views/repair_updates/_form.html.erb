@@ -1,4 +1,5 @@
-<%= form_with model: repair_update, class: "record-form", data: { turbo_frame: "_top" } do |form| %>
+<%= form_with model: repair_update, class: "record-form",
+              data: { controller: "form-validation", action: "submit->form-validation#validate", turbo_frame: "_top" } do |form| %>
   <%= render "shared/form_errors", record: repair_update %>
 
   <div class="form-grid">
@@ -32,7 +33,8 @@
   </div>
 
   <div class="form-actions">
-    <%= form.submit(repair_update.persisted? ? "Save changes" : "Add repair note", class: "button button-primary") %>
+    <%= form.submit(repair_update.persisted? ? "Save changes" : "Add repair note", class: "button button-primary",
+                    data: { turbo_submits_with: "Saving…" }) %>
     <%= link_to "Cancel",
                 repair_update_cancel_path(repair_update, original_parent_id: repair_update.persisted? ? @parent_request&.id : nil),
                 class: "button button-secondary", data: { turbo_frame: "_top" } %>

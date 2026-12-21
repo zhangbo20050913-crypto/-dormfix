@@ -1,11 +1,11 @@
 <%= form_with url: repair_updates_path, method: :get, class: "filter-form",
-              data: { turbo_frame: "repair_updates_list" }, role: "search",
+              data: { turbo_frame: "repair_updates_list", turbo_action: "advance" }, role: "search",
               aria: { label: "Filter and sort repair notes" } do |form| %>
   <div class="filter-field">
     <%= form.label :author_id, "Written by" %>
     <%= form.select :author_id,
                     options_for_select([ [ "All staff", "" ] ] + @authors.map { |author| [ author.name, author.id ] }, @author_id.to_s),
-                    {}, class: "filter-select" %>
+                    {}, class: "filter-select", data: { frame_focus_fallback: true } %>
   </div>
   <div class="filter-field">
     <%= form.label :sort, "Order" %>
@@ -14,10 +14,13 @@
                     {}, class: "filter-select" %>
   </div>
   <div class="filter-actions">
-    <%= form.submit "Apply filters", name: nil, class: "button button-secondary button-small" %>
-    <%= link_to "Clear", repair_updates_path, class: "text-link" %>
+    <%= form.submit "Apply filters", name: nil, class: "button button-secondary button-small",
+                    data: { turbo_submits_with: "Applying…" } %>
+    <%= link_to "Clear", repair_updates_path, class: "text-link", data: { turbo_action: "advance" } %>
   </div>
 <% end %>
+
+<p class="frame-loading" role="status" aria-live="polite">Updating repair notes…</p>
 
 <% if @repair_updates.any? %>
   <ul class="notes-list" aria-label="Repair notes">
@@ -56,7 +59,7 @@
     <p class="empty-title">No repair notes match this view.</p>
     <p>
       <% if @author %>
-        Try another author or <%= link_to "show all notes", repair_updates_path, class: "text-link" %>.
+        Try another author or <%= link_to "show all notes", repair_updates_path, class: "text-link", data: { turbo_action: "advance" } %>.
       <% else %>
         <%= link_to "Add the first repair note", new_repair_update_path, class: "text-link", data: { turbo_frame: "_top" } %>.
       <% end %>

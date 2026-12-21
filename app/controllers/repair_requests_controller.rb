@@ -83,10 +83,12 @@ class RepairRequestsController < ApplicationController
 
   def load_index
     @status = RepairRequest.statuses.key?(params[:status].to_s) ? params[:status].to_s : nil
+    @priority = RepairRequest.priorities.key?(params[:priority].to_s) ? params[:priority].to_s : nil
     @sort = params[:sort].to_s == "oldest" ? "oldest" : "newest"
 
     scope = RepairRequest.includes(:requester, :assignee, :repair_updates)
     scope = scope.where(status: @status) if @status
+    scope = scope.where(priority: @priority) if @priority
     sort_direction = @sort == "oldest" ? :asc : :desc
     scope = scope.order(created_at: sort_direction, id: sort_direction)
 

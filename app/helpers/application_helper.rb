@@ -7,7 +7,8 @@ module ApplicationHelper
     messages = record.errors.full_messages_for(attribute)
     return if messages.empty?
 
-    content_tag(:p, messages.to_sentence, class: "field-error", id: field_error_id(record, attribute))
+    content_tag(:p, messages.to_sentence, class: "field-error", id: field_error_id(record, attribute),
+                data: { server_error: true })
   end
 
   def field_aria(record, attribute)

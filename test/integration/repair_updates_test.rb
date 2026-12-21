@@ -15,7 +15,8 @@ class RepairUpdatesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "header a[href='#{repair_updates_path}']", text: "Repair notes"
     assert_select "turbo-frame#repair_updates_list"
-    assert_select "form[data-turbo-frame='repair_updates_list']"
+    assert_select "form[data-turbo-frame='repair_updates_list'][data-turbo-action='advance']"
+    assert_select ".frame-loading[role='status']", text: /Updating repair notes/
     assert_select "article.note-card", count: RepairUpdate.count
     assert_select "li[id^='repair_update_']", count: RepairUpdate.count
     assert_select "article.note-card .note-author", text: "Wang Fang"
@@ -82,6 +83,7 @@ class RepairUpdatesTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Repair note pages']"
     assert_select ".pagination-current", text: "Page 1 of 2"
     assert_select "a[rel='next'][href*='author_id=#{author.id}'][href*='sort=oldest'][href*='page=2']"
+    assert_select "a[rel='next'][data-turbo-action='advance']"
     assert_select "a[rel='prev']", count: 0
 
     get repair_updates_path, params: { author_id: author.id, sort: "oldest", page: 2 }
@@ -142,6 +144,8 @@ class RepairUpdatesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-frame#repair_update_form"
     assert_select "form.record-form[data-turbo-frame='_top'][action='#{repair_updates_path}'][method='post']"
+    assert_select "form.record-form[data-controller='form-validation'][data-action='submit->form-validation#validate']"
+    assert_select "input[type='submit'][data-turbo-submits-with='Saving…']"
     assert_select "textarea[name='repair_update[body]']"
     assert_select "select[name='repair_update[author_id]'] option", text: "Wang Fang"
     assert_select "select[name='repair_update[author_id]'] option", text: "Liu Qiang"
