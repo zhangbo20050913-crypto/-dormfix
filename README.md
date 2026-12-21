@@ -7,7 +7,8 @@ shared queue so students can follow their reports and residence staff can triage
 
 This repository contains the complete **Task 5 — Topic Selection and Project Setup** foundation,
 the **Task 6 — Database Structure and Route Contract** server-side implementation, and the
-**Task 7 — Client Development** interface for Zhang Bo. It uses **Track B (Rails + Turbo)**: both
+**Task 7 — Client Development** interface, finalized as the **Task 8 — Final Project Submission**
+for Zhang Bo. It uses **Track B (Rails + Turbo)**: both
 public resources have full CRUD through server-rendered pages, Turbo Frames and Turbo Streams, with
 client-side validation, loading/error/retry feedback and responsive styling around the server HTML.
 
@@ -17,6 +18,8 @@ client-side validation, loading/error/retry feedback and responsive styling arou
 - **Task 6 route contract:** [`docs/route-contract.md`](docs/route-contract.md)
 - **Task 7 client walkthrough (screens, screenshots, manual user-story walkthrough):** [`docs/task7-walkthrough.md`](docs/task7-walkthrough.md)
 - **Task 7 submission summary (screens + screenshots + run instructions):** [`docs/task7-submission.md`](docs/task7-submission.md)
+- **Task 8 final submission status and checklist:** [`docs/task8-submission.md`](docs/task8-submission.md)
+- **Task 8 walkthrough voiceover script and shot list:** [`docs/task8-video-script.md`](docs/task8-video-script.md)
 - **Screenshots:** [`docs/screenshots/`](docs/screenshots/)
 - **Test run output:** Task 6 [`docs/test-run.txt`](docs/test-run.txt) · Task 7 server [`docs/task7-test-run.txt`](docs/task7-test-run.txt) · Task 7 Headless Chrome [`docs/system-test-run.txt`](docs/system-test-run.txt)
 - **Author:** Zhang Bo
@@ -59,6 +62,29 @@ hand-written JSON parsing. The Task 7 additions are:
 
 See the [Task 7 walkthrough](docs/task7-walkthrough.md) for the short list of implemented screens with
 screenshots and the recorded manual user-story walkthrough.
+
+## Task 8 final project submission
+
+The final repository state, pre-submission checklist and evidence are tracked in
+[`docs/task8-submission.md`](docs/task8-submission.md). The application is finalized as a fresh-clone
+runnable project: unused generated sample code (`hello` Stimulus controller and placeholder locale
+entry) was removed, the seed data remains 4 users / 5 repair requests / 3 repair updates, and the
+server plus Headless Chrome suites are green. Task 8 documentation brings together the existing
+[README](#dormfix--dormitory-repair-request-desk), [project brief](docs/project-brief.md),
+[ER diagram](docs/er-diagram.png), [data model](docs/data-model.md) and
+[route contract](docs/route-contract.md) with the Task 7 [screenshots](docs/screenshots/) and
+[walkthrough](docs/task7-walkthrough.md).
+
+### Walkthrough video
+
+The final **5–10 minute English screen-recorded walkthrough** is being produced from the
+[voiceover script and shot list](docs/task8-video-script.md). The script follows the required order:
+problem and target users → data model and ER diagram → one request flow → server contract decisions →
+frontend decisions → live demonstration (including a validation error) → test suite → next
+improvements. A complete rehearsal render with placeholder TTS narration is ready for timing review;
+the final voiceover recording, unlisted upload and public link are the remaining submission steps.
+Once uploaded, the unlisted video link will be added here and in Teams so it opens without an access
+request.
 
 ## Prerequisites
 
@@ -402,6 +428,8 @@ docs/
   task7-submission.md                         # concise Task 7 screens + screenshots + run instructions
   task7-test-run.txt                          # captured Task 7 server test output (80 runs)
   system-test-run.txt                         # captured Headless Chrome system test output (11 runs)
+  task8-submission.md                         # Task 8 final submission status, checklist and evidence
+  task8-video-script.md                       # Task 8 English voiceover script and shot list
   screenshots/                                # Task 7 screenshots (desktop, mobile, loading/error states)
 test/
   application_system_test_case.rb             # Headless Chrome + Capybara/Selenium harness
