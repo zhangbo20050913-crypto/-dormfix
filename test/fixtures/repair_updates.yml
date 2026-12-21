@@ -1,0 +1,9 @@
+drain_scheduled:
+  repair_request: blocked_drain
+  author: wang
+  body: Plumber scheduled for tomorrow at 09:00.
+
+ladder_fixed:
+  repair_request: loose_ladder
+  author: liu
+  body: Replaced two missing bolts and tightened the frame.

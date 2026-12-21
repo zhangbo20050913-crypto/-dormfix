@@ -1,0 +1,37 @@
+sparking_socket:
+  requester: lin
+  title: Desk lamp socket sparks
+  room: B3-412
+  category: 1
+  description: The wall socket next to my desk sparks whenever I plug in the lamp.
+  priority: 2
+  status: 0
+
+blocked_drain:
+  requester: chen
+  title: Shower drain is blocked
+  room: B3-410
+  category: 0
+  description: Standing water in the shared shower does not drain after use.
+  priority: 1
+  status: 1
+  assignee: wang
+
+loose_ladder:
+  requester: chen
+  title: Bunk bed ladder is loose
+  room: A1-208
+  category: 2
+  description: The ladder hooks on the upper bunk are loose and it slips when climbed.
+  priority: 1
+  status: 2
+  assignee: liu
+
+duplicate_wifi:
+  requester: lin
+  title: Wi-Fi drops every evening (duplicate)
+  room: B5-301
+  category: 3
+  description: The connection drops repeatedly after 21:00.
+  priority: 0
+  status: 3

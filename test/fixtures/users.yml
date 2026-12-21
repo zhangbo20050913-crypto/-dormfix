@@ -1,0 +1,19 @@
+lin:
+  name: Lin Xiaoyu
+  email: lin.xiaoyu@dormfix.example
+  role: 0
+
+chen:
+  name: Chen Mo
+  email: chen.mo@dormfix.example
+  role: 0
+
+wang:
+  name: Wang Fang
+  email: wang.fang@dormfix.example
+  role: 1
+
+liu:
+  name: Liu Qiang
+  email: liu.qiang@dormfix.example
+  role: 1
