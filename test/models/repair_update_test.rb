@@ -42,4 +42,18 @@ class RepairUpdateTest < ActiveSupport::TestCase
     assert_includes update.repair_request.repair_updates, update
     assert_equal users(:wang), update.author
   end
+
+  test "rejects a note whose author id or request id does not resolve to a record" do
+    [ 999_999, "abc" ].each do |bad_id|
+      update = RepairUpdate.new(
+        repair_request_id: bad_id,
+        author_id: bad_id,
+        body: "This note points at records that do not exist."
+      )
+
+      assert_not update.valid?, "expected ids=#{bad_id.inspect} to be invalid"
+      assert update.errors[:author].any?
+      assert update.errors[:repair_request].any?
+    end
+  end
 end

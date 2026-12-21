@@ -1,0 +1,22 @@
+<% content_for :title, "New repair note · DormFix" %>
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <%= link_to "Repair notes", repair_updates_path %>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">New note</span>
+</nav>
+
+<section class="page-head">
+  <div>
+    <p class="eyebrow">New repair note</p>
+    <h1>Add a progress note.</h1>
+    <p class="page-lede">Record what was checked or repaired, or what happens next. Notes are written by staff and appear on the request's history.</p>
+  </div>
+  <%= link_to "← Back to repair notes", repair_updates_path, class: "button button-quiet" %>
+</section>
+
+<%= turbo_frame_tag "repair_update_form", class: "form-frame" do %>
+  <section class="panel form-panel">
+    <%= render "form", repair_update: @repair_update %>
+  </section>
+<% end %>

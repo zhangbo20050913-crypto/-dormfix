@@ -1,0 +1,65 @@
+<%= form_with url: repair_updates_path, method: :get, class: "filter-form",
+              data: { turbo_frame: "repair_updates_list" }, role: "search",
+              aria: { label: "Filter and sort repair notes" } do |form| %>
+  <div class="filter-field">
+    <%= form.label :author_id, "Written by" %>
+    <%= form.select :author_id,
+                    options_for_select([ [ "All staff", "" ] ] + @authors.map { |author| [ author.name, author.id ] }, @author_id.to_s),
+                    {}, class: "filter-select" %>
+  </div>
+  <div class="filter-field">
+    <%= form.label :sort, "Order" %>
+    <%= form.select :sort,
+                    options_for_select([ [ "Newest first", "newest" ], [ "Oldest first", "oldest" ] ], @sort),
+                    {}, class: "filter-select" %>
+  </div>
+  <div class="filter-actions">
+    <%= form.submit "Apply filters", name: nil, class: "button button-secondary button-small" %>
+    <%= link_to "Clear", repair_updates_path, class: "text-link" %>
+  </div>
+<% end %>
+
+<% if @repair_updates.any? %>
+  <ul class="notes-list" aria-label="Repair notes">
+    <% @repair_updates.each do |note| %>
+      <li id="<%= dom_id(note) %>">
+        <article class="panel note-card">
+          <div class="note-head">
+            <div class="note-byline">
+              <span class="note-author"><%= note.author.name %></span>
+              <time datetime="<%= note.created_at.iso8601 %>"><%= note.created_at.strftime("%b %d, %Y · %H:%M") %></time>
+            </div>
+            <span class="note-request">
+              On <%= link_to note.repair_request.title, repair_request_path(note.repair_request, anchor: "repair_updates"), data: { turbo_frame: "_top" } %>
+            </span>
+          </div>
+          <p class="note-body"><%= note.body %></p>
+          <div class="card-actions note-actions">
+            <%= link_to "View note", repair_update_path(note), class: "text-link", data: { turbo_frame: "_top" } %>
+            <%= link_to "Edit", edit_repair_update_path(note), class: "text-link", data: { turbo_frame: "_top" } %>
+            <%= button_to "Delete", repair_update_path(note), method: :delete,
+                          params: { stream: "list", author_id: @author_id, sort: @sort, page: @page.page }.compact,
+                          class: "link-button link-button-danger",
+                          form: { class: "inline-form", data: { turbo_confirm: "Delete this repair note?" } } %>
+          </div>
+        </article>
+      </li>
+    <% end %>
+  </ul>
+
+  <%= render "shared/pagination",
+             paginator: @page,
+             page_path: ->(page) { repair_updates_path(author_id: @author_id, sort: @sort, page: page) },
+             label: "Repair note pages" %>
+<% else %>
+  <div class="empty-state">
+    <p class="empty-title">No repair notes match this view.</p>
+    <p>
+      <% if @author %>
+        Try another author or <%= link_to "show all notes", repair_updates_path, class: "text-link" %>.
+      <% else %>
+        <%= link_to "Add the first repair note", new_repair_update_path, class: "text-link", data: { turbo_frame: "_top" } %>.
+      <% end %>
+    </p>
+  </div>
+<% end %>

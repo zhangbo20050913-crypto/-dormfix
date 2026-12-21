@@ -69,24 +69,35 @@
       <p class="section-kicker">Progress history</p>
       <h2 id="repair-updates-title">Repair notes <span class="count-badge"><%= @repair_updates.size %></span></h2>
     </div>
+    <%= link_to "+ Add repair note", new_repair_update_path(repair_request_id: @repair_request.id), class: "button button-secondary" %>
   </div>
 
   <% if @repair_updates.any? %>
     <ol class="notes-list">
       <% @repair_updates.each do |note| %>
-        <li class="panel note-card">
+        <li id="<%= dom_id(note) %>" class="panel note-card">
           <div class="note-head">
             <span class="note-author"><%= note.author.name %></span>
             <time datetime="<%= note.created_at.iso8601 %>"><%= note.created_at.strftime("%b %d, %Y · %H:%M") %></time>
           </div>
           <p class="note-body"><%= note.body %></p>
+          <div class="card-actions note-actions">
+            <%= link_to "View note", repair_update_path(note), class: "text-link" %>
+            <%= link_to "Edit", edit_repair_update_path(note), class: "text-link" %>
+            <%= button_to "Delete", repair_update_path(note), method: :delete,
+                          class: "link-button link-button-danger",
+                          form: { class: "inline-form", data: { turbo_confirm: "Delete this repair note?" } } %>
+          </div>
         </li>
       <% end %>
     </ol>
   <% else %>
     <div class="panel empty-state">
       <p class="empty-title">No repair notes yet.</p>
-      <p>Staff progress notes for this request will appear here.</p>
+      <p>
+        Staff progress notes for this request will appear here.
+        <%= link_to "Add the first repair note", new_repair_update_path(repair_request_id: @repair_request.id), class: "text-link" %>
+      </p>
     </div>
   <% end %>
 </section>

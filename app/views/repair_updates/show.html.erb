@@ -1,0 +1,48 @@
+<% content_for :title, "Repair note · #{@repair_update.repair_request.title} · DormFix" %>
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <%= link_to "Repair requests", repair_requests_path %>
+  <span aria-hidden="true">/</span>
+  <%= link_to @repair_update.repair_request.title, repair_request_path(@repair_update.repair_request, anchor: "repair_updates") %>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">Repair note</span>
+</nav>
+
+<section class="detail-hero" aria-labelledby="note-title">
+  <div class="detail-copy">
+    <div class="card-tags">
+      <span class="chip chip-category">Repair note</span>
+    </div>
+    <h1 id="note-title">Update on “<%= @repair_update.repair_request.title %>”</h1>
+    <p class="detail-description note-body"><%= @repair_update.body %></p>
+  </div>
+
+  <div class="detail-actions">
+    <%= link_to "Edit note", edit_repair_update_path(@repair_update), class: "button button-primary" %>
+    <%= button_to "Delete note", repair_update_path(@repair_update), method: :delete,
+                  class: "button button-danger",
+                  form: { class: "inline-form", data: { turbo_confirm: "Delete this repair note?" } } %>
+  </div>
+</section>
+
+<section class="panel detail-panel note-detail-panel" aria-label="Repair note details">
+  <h2 class="panel-title">Note details</h2>
+  <dl class="detail-meta">
+    <div>
+      <dt>Written by</dt>
+      <dd><%= @repair_update.author.name %></dd>
+    </div>
+    <div>
+      <dt>Repair request</dt>
+      <dd><%= link_to @repair_update.repair_request.title, repair_request_path(@repair_update.repair_request, anchor: "repair_updates"), class: "text-link" %></dd>
+    </div>
+    <div>
+      <dt>Written</dt>
+      <dd><%= @repair_update.created_at.strftime("%b %d, %Y · %H:%M") %></dd>
+    </div>
+    <div>
+      <dt>Last updated</dt>
+      <dd><%= @repair_update.updated_at.strftime("%b %d, %Y · %H:%M") %></dd>
+    </div>
+  </dl>
+</section>

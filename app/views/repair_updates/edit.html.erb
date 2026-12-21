@@ -1,0 +1,30 @@
+<% content_for :title, "Edit repair note · DormFix" %>
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <%= link_to "Repair notes", repair_updates_path %>
+  <span aria-hidden="true">/</span>
+  <% if @parent_request %>
+    <%= link_to @parent_request.title, repair_request_path(@parent_request, anchor: "repair_updates") %>
+    <span aria-hidden="true">/</span>
+  <% end %>
+  <span aria-current="page">Edit note</span>
+</nav>
+
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Edit repair note</p>
+    <h1>Update this progress note.</h1>
+    <p class="page-lede">Fix the wording, move the note to another request or correct its author. Saved notes stay in the request's progress history.</p>
+  </div>
+  <% if @parent_request %>
+    <%= link_to "← Back to request", repair_request_path(@parent_request, anchor: "repair_updates"), class: "button button-quiet" %>
+  <% else %>
+    <%= link_to "← Back to repair notes", repair_updates_path, class: "button button-quiet" %>
+  <% end %>
+</section>
+
+<%= turbo_frame_tag "repair_update_form", class: "form-frame" do %>
+  <section class="panel form-panel">
+    <%= render "form", repair_update: @repair_update %>
+  </section>
+<% end %>

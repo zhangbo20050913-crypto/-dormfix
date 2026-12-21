@@ -19,4 +19,14 @@ module ApplicationHelper
   def nav_active?(path)
     request.path == path || request.path.start_with?("#{path}/")
   end
+
+  def repair_update_cancel_path(repair_update, original_parent_id: nil)
+    parent_id = original_parent_id.presence || repair_update.repair_request_id
+
+    if parent_id.present? && RepairRequest.exists?(id: parent_id)
+      repair_request_path(parent_id, anchor: "repair_updates")
+    else
+      repair_updates_path
+    end
+  end
 end

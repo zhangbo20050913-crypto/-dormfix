@@ -17,6 +17,9 @@
         <%= link_to "Repair requests", repair_requests_path,
                     class: "nav-link #{'is-active' if nav_active?(repair_requests_path)}",
                     aria: { current: ("page" if nav_active?(repair_requests_path)) } %>
+        <%= link_to "Repair notes", repair_updates_path,
+                    class: "nav-link #{'is-active' if nav_active?(repair_updates_path)}",
+                    aria: { current: ("page" if nav_active?(repair_updates_path)) } %>
       </nav>
       <%= link_to "+ New request", new_repair_request_path, class: "nav-cta" %>
       <span class="stage-badge">Task 6 · CRUD desk</span>

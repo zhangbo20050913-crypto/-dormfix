@@ -1,0 +1,16 @@
+<% content_for :title, "Repair notes · DormFix" %>
+
+<section class="notes-index" aria-labelledby="repair-notes-title">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Progress history</p>
+      <h1 id="repair-notes-title">Repair notes</h1>
+      <p class="page-lede">Staff-authored updates on repair requests. Filter by author or change the order, then open a note to edit it.</p>
+    </div>
+    <%= link_to "+ New repair note", new_repair_update_path, class: "button button-primary" %>
+  </div>
+
+  <%= turbo_frame_tag "repair_updates_list", class: "list-frame" do %>
+    <%= render "repair_updates/list" %>
+  <% end %>
+</section>

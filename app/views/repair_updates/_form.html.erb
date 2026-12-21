@@ -1,0 +1,40 @@
+<%= form_with model: repair_update, class: "record-form", data: { turbo_frame: "_top" } do |form| %>
+  <%= render "shared/form_errors", record: repair_update %>
+
+  <div class="form-grid">
+    <div class="field field-wide">
+      <%= form.label :repair_request_id, "Repair request" %>
+      <%= form.select :repair_request_id,
+                      options_for_select(@repair_requests.map { |request| [ "#{request.room} · #{request.title}", request.id ] }, repair_update.repair_request_id),
+                      { include_blank: "Choose a repair request" },
+                      { required: true, **field_aria(repair_update, :repair_request) } %>
+      <p class="field-hint">The note is attached to this request and shown in its progress history.</p>
+      <%= field_error(repair_update, :repair_request) %>
+    </div>
+
+    <div class="field">
+      <%= form.label :author_id, "Written by" %>
+      <%= form.collection_select :author_id, @authors, :id, :name,
+                                 { include_blank: "Choose a staff member" },
+                                 { required: true, **field_aria(repair_update, :author) } %>
+      <p class="field-hint">Only staff members can author repair notes.</p>
+      <%= field_error(repair_update, :author) %>
+    </div>
+
+    <div class="field field-wide">
+      <%= form.label :body, "Repair note" %>
+      <%= form.text_area :body, **field_aria(repair_update, :body),
+                         rows: 6, maxlength: 2000, required: true,
+                         placeholder: "What did you find or do? Include the next step and timing." %>
+      <p class="field-hint">Up to 2,000 characters. The note is shown in chronological order on the request page.</p>
+      <%= field_error(repair_update, :body) %>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit(repair_update.persisted? ? "Save changes" : "Add repair note", class: "button button-primary") %>
+    <%= link_to "Cancel",
+                repair_update_cancel_path(repair_update, original_parent_id: repair_update.persisted? ? @parent_request&.id : nil),
+                class: "button button-secondary", data: { turbo_frame: "_top" } %>
+  </div>
+<% end %>
