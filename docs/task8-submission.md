@@ -13,7 +13,7 @@
 | Working application — starts from fresh clone using README with seed data | Complete | `bundle install` → `npm ci` → `bin/rails db:setup` → `bin/dev`; seeds create 4 users, 5 repair requests and 3 repair notes |
 | Tests — server green; client tests included | Complete | `bin/rails test`: 80 runs / 703 assertions / 0 failures; `bin/rails test:system` (real Headless Chrome): 11 runs / 144 assertions / 0 failures; RuboCop and Brakeman clean |
 | Documentation — README, project brief, ER diagram, route reference | Complete | [README](../README.md), [project brief](project-brief.md) ([PDF](project-brief.pdf)), [data model](data-model.md) + [ER diagram](er-diagram.png)/[SVG](er-diagram.svg), [route contract](route-contract.md), [Task 7 walkthrough](task7-walkthrough.md) |
-| Video — 5–10 min English screen recording with voice; unlisted link in README and Teams | Final recording pending | English voiceover script (12 segments, preview timing 8:02) is in [task8-video-script.md](task8-video-script.md); a full ~8:10 rehearsal render with placeholder TTS narration is ready. Final video will be synchronized to the recorded voice and linked here/README after the unlisted upload. |
+| Video — 5–10 min English screen recording with voice; unlisted link in README and Teams | Final MP4 ready; awaiting unlisted upload | Final English voiceover by the author, synchronized to the live browser demonstration and mixed into `DormFix_Task8_Walkthrough_ZhangBo.mp4`: 9:22, 1600×900, H.264/AAC, 22.5 MB. Voiceover script and shot list: [task8-video-script.md](task8-video-script.md). The final unlisted upload and public link are the remaining submission steps. |
 
 ## Pre-submission checklist
 

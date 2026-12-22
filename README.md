@@ -77,12 +77,13 @@ server plus Headless Chrome suites are green. Task 8 documentation brings togeth
 
 ### Walkthrough video
 
-The final **5–10 minute English screen-recorded walkthrough** is being produced from the
-[voiceover script and shot list](docs/task8-video-script.md). The script follows the required order:
+The **9 minute 22 second English screen-recorded walkthrough** is recorded with the author's
+voiceover and a live running-app demonstration, following the
+[voiceover script and shot list](docs/task8-video-script.md). It follows the required order:
 problem and target users → data model and ER diagram → one request flow → server contract decisions →
 frontend decisions → live demonstration (including a validation error) → test suite → next
-improvements. A complete rehearsal render with placeholder TTS narration is ready for timing review;
-the final voiceover recording, unlisted upload and public link are the remaining submission steps.
+improvements. The final master is 1600×900 H.264/AAC, with the recorded voice normalized and fitted
+to the screen actions. The final unlisted upload and public link are the remaining submission steps.
 Once uploaded, the unlisted video link will be added here and in Teams so it opens without an access
 request.
 
