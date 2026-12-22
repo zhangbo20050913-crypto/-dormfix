@@ -21,7 +21,7 @@
 - [x] `.env.example` is current and no secrets are committed.
 - [x] No leftover TODO code, commented-out blocks or stray application files.
 - [x] Screenshots and links in the README match the current state (9 Task 7 screenshots, all linked; current badge and styling).
-- [ ] The final video link opens for anyone with the link — **pending**. After recording the voiceover, rebuilding the final MP4 and uploading it as an unlisted video, replace the video status in this file and the Walkthrough video section of README, then submit both links in Teams.
+- [ ] The final video link opens for anyone with the link — **pending**. Upload the final voiced MP4 as an unlisted video, verify it opens without an access request, then replace the placeholder in this file and the Walkthrough video section of README and submit both links in Teams.
 
 ## Final flow and evidence
 
@@ -37,7 +37,7 @@ Submit the repository link and the final unlisted video link in Teams:
 
 ```text
 Repository: https://github.com/zhangbo20050913-crypto/-dormfix
-Video:      [final unlisted YouTube or shared-drive link — to be added after voiceover recording]
+Video:      [final unlisted YouTube or shared-drive link — to be added after the final MP4 is uploaded]
 ```
 
 The final video must open for anyone with the link without requesting access.
