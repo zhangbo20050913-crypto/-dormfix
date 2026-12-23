@@ -20,6 +20,7 @@ client-side validation, loading/error/retry feedback and responsive styling arou
 - **Task 7 submission summary (screens + screenshots + run instructions):** [`docs/task7-submission.md`](docs/task7-submission.md)
 - **Task 8 final submission status and checklist:** [`docs/task8-submission.md`](docs/task8-submission.md)
 - **Task 8 walkthrough voiceover script and shot list:** [`docs/task8-video-script.md`](docs/task8-video-script.md)
+- **Task 8 walkthrough video (unlisted YouTube):** <https://youtu.be/QZLJMTR8y_Y>
 - **Screenshots:** [`docs/screenshots/`](docs/screenshots/)
 - **Test run output:** Task 6 [`docs/test-run.txt`](docs/test-run.txt) · Task 7 server [`docs/task7-test-run.txt`](docs/task7-test-run.txt) · Task 7 Headless Chrome [`docs/system-test-run.txt`](docs/system-test-run.txt)
 - **Author:** Zhang Bo
@@ -77,15 +78,16 @@ server plus Headless Chrome suites are green. Task 8 documentation brings togeth
 
 ### Walkthrough video
 
+▶ **[Watch the Task 8 walkthrough on YouTube (unlisted)](https://youtu.be/QZLJMTR8y_Y)** — 9 minutes 22 seconds, English voiceover with a live running-app demonstration.
+
 The **9 minute 22 second English screen-recorded walkthrough** is recorded with the author's
 voiceover and a live running-app demonstration, following the
 [voiceover script and shot list](docs/task8-video-script.md). It follows the required order:
 problem and target users → data model and ER diagram → one request flow → server contract decisions →
 frontend decisions → live demonstration (including a validation error) → test suite → next
 improvements. The final master is 1600×900 H.264/AAC, with the recorded voice normalized and fitted
-to the screen actions. The final unlisted upload and public link are the remaining submission steps.
-Once uploaded, the unlisted video link will be added here and in Teams so it opens without an access
-request.
+to the screen actions. The uploaded video is unlisted: it is accessible from the link without an
+access request.
 
 ## Prerequisites
 

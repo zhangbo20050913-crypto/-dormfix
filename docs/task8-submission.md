@@ -13,7 +13,7 @@
 | Working application — starts from fresh clone using README with seed data | Complete | `bundle install` → `npm ci` → `bin/rails db:setup` → `bin/dev`; seeds create 4 users, 5 repair requests and 3 repair notes |
 | Tests — server green; client tests included | Complete | `bin/rails test`: 80 runs / 703 assertions / 0 failures; `bin/rails test:system` (real Headless Chrome): 11 runs / 144 assertions / 0 failures; RuboCop and Brakeman clean |
 | Documentation — README, project brief, ER diagram, route reference | Complete | [README](../README.md), [project brief](project-brief.md) ([PDF](project-brief.pdf)), [data model](data-model.md) + [ER diagram](er-diagram.png)/[SVG](er-diagram.svg), [route contract](route-contract.md), [Task 7 walkthrough](task7-walkthrough.md) |
-| Video — 5–10 min English screen recording with voice; unlisted link in README and Teams | Final MP4 ready; awaiting unlisted upload | Final English voiceover by the author, synchronized to the live browser demonstration and mixed into `DormFix_Task8_Walkthrough_ZhangBo.mp4`: 9:22, 1600×900, H.264/AAC, 22.5 MB. Voiceover script and shot list: [task8-video-script.md](task8-video-script.md). The final unlisted upload and public link are the remaining submission steps. |
+| Video — 5–10 min English screen recording with voice; unlisted link in README and Teams | Complete | **[Watch the Task 8 walkthrough on YouTube (unlisted)](https://youtu.be/QZLJMTR8y_Y)** — 9:22, English voiceover by the author, live browser demonstration, 1600×900 H.264/AAC. Final master: `DormFix_Task8_Walkthrough_ZhangBo.mp4` (22.5 MB); voiceover script and shot list: [task8-video-script.md](task8-video-script.md). |
 
 ## Pre-submission checklist
 
@@ -21,7 +21,7 @@
 - [x] `.env.example` is current and no secrets are committed.
 - [x] No leftover TODO code, commented-out blocks or stray application files.
 - [x] Screenshots and links in the README match the current state (9 Task 7 screenshots, all linked; current badge and styling).
-- [ ] The final video link opens for anyone with the link — **pending**. Upload the final voiced MP4 as an unlisted video, verify it opens without an access request, then replace the placeholder in this file and the Walkthrough video section of README and submit both links in Teams.
+- [x] The final video link opens for anyone with the link — the unlisted YouTube link is in the README and this checklist; no access request is required.
 
 ## Final flow and evidence
 
@@ -37,7 +37,7 @@ Submit the repository link and the final unlisted video link in Teams:
 
 ```text
 Repository: https://github.com/zhangbo20050913-crypto/-dormfix
-Video:      [final unlisted YouTube or shared-drive link — to be added after the final MP4 is uploaded]
+Video:      https://youtu.be/QZLJMTR8y_Y (unlisted)
 ```
 
-The final video must open for anyone with the link without requesting access.
+The final video opens for anyone with the link without requesting access. Submit the repository link and the video link in Teams.
